@@ -1,0 +1,25 @@
+{
+  "name": "live-studio",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  // Static files in ./public are served for free (overlay page, guest page, setup console);
+  // /api/* and /join/* fall through to the Worker.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // scripts/setup-d1.sh creates the database and replaces REPLACE_WITH_D1_ID for you.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "live-studio", "database_id": "663d3a33-712a-4b3b-a5b5-df96f2931ec5" }
+  ],
+  // AdminHub fans realtime events to the admin app; ChatHub keeps Twitch/YouTube chat connectors alive.
+  // The free plan requires SQLite-backed Durable Objects (new_sqlite_classes).
+  "durable_objects": { "bindings": [
+    { "name": "ADMIN_HUB", "class_name": "AdminHub" },
+    { "name": "CHAT_HUB", "class_name": "ChatHub" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AdminHub"] },
+    { "tag": "v2", "new_sqlite_classes": ["ChatHub"] }
+  ],
+  // Starts scheduled sessions (free plan allows cron triggers).
+  "triggers": { "crons": ["* * * * *"] }
+}
