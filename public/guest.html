@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the stream</title>
+<style>
+  :root { color-scheme: dark; --bg:#0f0f14; --card:#1b1b24; --fg:#ececf1; --accent:#8b73ff; --bad:#ff6b6b; --ok:#4ade80; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui,sans-serif; min-height:100vh; padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size:1.35rem; margin:.3em 0; } p { margin:.4em 0; opacity:.9; }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin:12px 0; }
+  input[type=text], select { width:100%; padding:13px; border-radius:12px; border:1px solid #fff3; background:#101018; color:var(--fg); font-size:16px; margin:6px 0; }
+  button { padding:13px 18px; border:0; border-radius:12px; background:var(--accent); color:#10101a; font-weight:700; font-size:16px; min-height:46px; margin:6px 6px 0 0; }
+  button.sec { background:#ffffff22; color:var(--fg); } button.danger { background:var(--bad); } button:disabled { opacity:.5; }
+  video { width:100%; border-radius:14px; background:#000; aspect-ratio:16/9; object-fit:cover; transform: scaleX(1); }
+  video.self { transform: scaleX(-1); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; } .hidden { display:none !important; }
+  .avatar { width:84px; height:84px; border-radius:50%; object-fit:cover; background:#2a2a38; display:block; margin:6px 0; }
+  .badge { display:inline-block; padding:4px 12px; border-radius:99px; font-weight:700; font-size:.85rem; } .back { background:#ffb84d; color:#201400; } .air { background:var(--ok); color:#052; }
+  #remotes { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; } #remotes video { aspect-ratio:16/9; }
+  #chat { max-height:180px; overflow:auto; font-size:.95rem; } #chat div { padding:3px 0; border-bottom:1px solid #ffffff12; } #chat b { color:var(--accent); }
+  .toast { position:fixed; left:12px; right:12px; bottom:max(14px, env(safe-area-inset-bottom)); background:#000d; padding:12px 16px; border-radius:12px; z-index:9; }
+  .err { color:var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <section id="loading" class="card">Loading…</section>
+  <section id="invalid" class="card hidden"><h1>Cannot join</h1><p id="invalidMsg"></p></section>
+
+  <section id="details" class="hidden">
+    <h1 id="title">Join the stream</h1>
+    <p id="kindMsg"></p>
+    <div class="card">
+      <label>Your name</label>
+      <input id="name" type="text" maxlength="50" placeholder="Name shown on screen" autocomplete="name">
+      <label>Profile picture (shown when your camera is off)</label>
+      <img id="avatarImg" class="avatar hidden" alt="">
+      <input id="avatarFile" type="file" accept="image/*">
+      <button id="toLobby">Continue</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="hidden">
+    <h1>Check your camera and microphone</h1>
+    <div class="card">
+      <video id="preview" class="self" autoplay playsinline muted></video>
+      <select id="camSel"></select><select id="micSel"></select>
+      <div class="row"><button id="camBtn" class="sec">Camera on</button><button id="micBtn" class="sec">Mic on</button></div>
+      <button id="joinBtn">Join now</button>
+      <p id="lobbyErr" class="err"></p>
+    </div>
+  </section>
+
+  <section id="wait" class="card hidden"><h1>Waiting for the host…</h1><p>You will join automatically once the host lets you in. Keep this page open.</p></section>
+
+  <section id="live" class="hidden">
+    <div class="row" style="align-items:center;justify-content:space-between"><h1 id="liveTitle" style="margin:0"></h1><span id="badge" class="badge back">Backstage</span></div>
+    <p id="badgeHint">You are connected. The host will bring you on screen.</p>
+    <div class="card"><video id="self" class="self" autoplay playsinline muted></video>
+      <div class="row">
+        <button id="mic" class="sec">Mic</button><button id="cam" class="sec">Camera</button><button id="flip" class="sec">Flip</button>
+        <button id="hand" class="sec">✋ Raise hand</button><button id="leave" class="danger">Leave</button>
+      </div></div>
+    <div id="remotes"></div>
+    <div class="card"><b>Chat</b> (read only)<div id="chat"></div></div>
+  </section>
+
+  <section id="ended" class="card hidden"><h1 id="endedTitle">Done</h1><p id="endedMsg"></p></section>
+</main>
+<div id="toast" class="toast hidden"></div>
+<!-- livekit-client 2.15.7 (the 2.x line; pin to the newest 2.x you have tested) -->
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.7/dist/livekit-client.umd.js"></script>
+<script src="guest.js"></script>
+</body>
+</html>
