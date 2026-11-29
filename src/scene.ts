@@ -5,6 +5,8 @@ export type Layout = (typeof LAYOUTS)[number];
 
 export interface SceneState {
   layout: Layout;
+  /** How camera video fills its tile: auto (portrait feeds fit with bars, landscape fills), fill (crop), fit (whole picture, bars). */
+  videoFit?: "auto" | "fill" | "fit";
   focusParticipantId?: string;
   background: { type: "color" | "gradient" | "image"; value: string };
   showPfpWhenCameraOff: boolean;
@@ -47,10 +49,10 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const TOP_FIELDS = [
-  "layout", "focusParticipantId", "background", "showPfpWhenCameraOff", "showNameTags", "participantOrder",
+  "layout", "videoFit", "focusParticipantId", "background", "showPfpWhenCameraOff", "showNameTags", "participantOrder",
   "hiddenFromScreen", "marquee", "watermark", "commentOnScreen", "lowerThird", "countdown", "media", "theme",
 ] as const;
-const OPTIONAL_TOP = new Set(["focusParticipantId", "commentOnScreen", "lowerThird", "countdown"]);
+const OPTIONAL_TOP = new Set(["videoFit", "focusParticipantId", "commentOnScreen", "lowerThird", "countdown"]);
 const GROUP_FIELDS: Record<string, readonly string[]> = {
   background: ["type", "value"],
   marquee: ["enabled", "text", "speed", "font", "size", "color", "bgColor", "bgOpacity", "position", "bold"],
@@ -123,6 +125,9 @@ export function validateScene(input: unknown): SceneResult {
   const showNames = c.bool(s.showNameTags, "showNameTags");
   const order = c.ids(s.participantOrder, "participantOrder");
   const hidden = c.ids(s.hiddenFromScreen, "hiddenFromScreen");
+
+  let videoFit: SceneState["videoFit"];
+  if (s.videoFit !== undefined) videoFit = c.oneOf(s.videoFit, "videoFit", ["auto", "fill", "fit"] as const);
 
   let focus: string | undefined;
   if (s.focusParticipantId !== undefined) focus = c.str(s.focusParticipantId, "focusParticipantId", { max: 128, min: 1, re: ID_RE });
@@ -238,6 +243,7 @@ export function validateScene(input: unknown): SceneResult {
     layout: layout!, background: background!, showPfpWhenCameraOff: showPfp!, showNameTags: showNames!,
     participantOrder: order!, hiddenFromScreen: hidden!, marquee: marquee!, watermark: watermark!,
     media: media!, theme: theme!,
+    ...(videoFit !== undefined ? { videoFit } : {}),
     ...(focus !== undefined ? { focusParticipantId: focus } : {}),
     ...(commentOnScreen ? { commentOnScreen } : {}),
     ...(lowerThird ? { lowerThird } : {}),
