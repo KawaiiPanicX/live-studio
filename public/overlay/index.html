@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>Live Studio overlay</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: none; }
   #stage { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #111; font-family: Inter, system-ui, sans-serif; color: #fff; }
   .tile { position: absolute; overflow: hidden; border-radius: 14px; background: #1c1c26; box-shadow: 0 6px 24px rgba(0,0,0,.35);
           transition: left .45s ease, top .45s ease, width .45s ease, height .45s ease, opacity .3s ease; opacity: 0; }

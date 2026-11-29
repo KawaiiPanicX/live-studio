@@ -29,13 +29,20 @@
   }
 
   function fitStage() {
-    var k = Math.min(window.innerWidth / W, window.innerHeight / H);
+    var de = document.documentElement || {};
+    var vw = de.clientWidth || window.innerWidth, vh = de.clientHeight || window.innerHeight;
+    if (!vw || !vh) return;
+    var k = Math.min(vw / W, vh / H);
     stage.style.transform = "scale(" + k + ")";
-    stage.style.left = (window.innerWidth - W * k) / 2 + "px";
-    stage.style.top = (window.innerHeight - H * k) / 2 + "px";
+    stage.style.left = (vw - W * k) / 2 + "px";
+    stage.style.top = (vh - H * k) / 2 + "px";
   }
   window.addEventListener("resize", fitStage);
+  window.addEventListener("orientationchange", fitStage);
+  window.addEventListener("load", fitStage);
   fitStage();
+  setTimeout(fitStage, 300); // some WebViews report the final size only after first layout
+  setTimeout(fitStage, 1500);
 
   function parseMeta(s) { try { var m = JSON.parse(s || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; } }
   function initials(name) { return (name || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("") || "?"; }
@@ -256,7 +263,7 @@
     }
   }
   function requestRender() { if (!renderQueued) { renderQueued = true; requestAnimationFrame(render); } }
-  window.__studio = { get scene() { return scene; }, render: render };
+  window.__studio = { get scene() { return scene; }, render: render, fit: fitStage };
   requestRender();
 
   // ---------- connection ----------
