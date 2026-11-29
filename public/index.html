@@ -54,10 +54,23 @@
 </section>
 
 <section>
+  <h2>4b. Publish my camera from this browser</h2>
+  <p style="margin:.2em 0 .6em"><small>Use this if the Android app cannot open your camera. Needs the session from step 4.</small></p>
+  <button id="camJoin">Start camera + mic</button>
+  <button id="camLeave" class="secondary">Stop</button>
+  <video id="camPrev" autoplay playsinline muted style="width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;margin-top:8px;background:#000"></video>
+  <small>Tip: hold your phone sideways (landscape) for a true 16:9 picture.</small>
+  <pre id="camOut"></pre>
+</section>
+
+<section>
   <h2>5. Scene state</h2>
   <select id="layout">
     <option>grid</option><option>speaker</option><option>side_by_side</option><option>pip</option>
     <option>screen_focus</option><option>single</option><option>cinema</option>
+  </select>
+  <select id="fit">
+    <option value="auto">Camera fit: auto</option><option value="fill">Camera fit: fill (crop)</option><option value="fit">Camera fit: whole picture (bars)</option>
   </select>
   <input id="marq" placeholder="Marquee text">
   <button id="apply">Apply (PATCH scene)</button>
@@ -79,9 +92,10 @@
   <button id="egStop" class="secondary">Stop</button>
   <button id="egList" class="secondary">List</button>
   <pre id="egOut"></pre>
-  <small>Uses the session room from step 4. Someone must be publishing in it first.</small>
+  <small>Uses the session room from step 4. Someone must be in it first: use step 4b (or the app, or meet.livekit.io).</small>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.7/dist/livekit-client.umd.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let jwt = "", sessionId = "", roomName = "", egressId = "", ws = null;
@@ -129,11 +143,31 @@ $("tok").onclick = async () => {
   show("sessOut", await api("POST", `/api/sessions/${sessionId}/token`, {}));
 };
 
+let lkRoom = null;
+$("camJoin").onclick = async () => {
+  if (!need("camOut")) return;
+  if (!sessionId) { $("camOut").textContent = "Create a test session first (step 4)."; return; }
+  if (!window.LivekitClient) { $("camOut").textContent = "The LiveKit browser library did not load. Check your connection."; return; }
+  $("camOut").textContent = "Connecting…";
+  const t = await api("POST", `/api/sessions/${sessionId}/token`, { identity: "admin-web", name: "Admin" });
+  if (!t.token) { show("camOut", t); return; }
+  try {
+    if (lkRoom) { lkRoom.disconnect(); lkRoom = null; }
+    lkRoom = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
+    await lkRoom.connect(t.url, t.token);
+    await lkRoom.localParticipant.enableCameraAndMicrophone();
+    const pub = lkRoom.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);
+    if (pub && pub.track) pub.track.attach($("camPrev"));
+    $("camOut").textContent = "Connected. Your camera and mic are in the room. Now use step 7 to start streaming.";
+  } catch (e) { $("camOut").textContent = "Failed: " + (e && e.message ? e.message : e); }
+};
+$("camLeave").onclick = () => { if (lkRoom) { lkRoom.disconnect(); lkRoom = null; } $("camOut").textContent = "Stopped."; };
+
 $("apply").onclick = async () => {
   if (!need("sceneOut")) return;
   if (!sessionId) { $("sceneOut").textContent = "Create a test session first."; return; }
   const text = $("marq").value;
-  show("sceneOut", await api("PATCH", `/api/sessions/${sessionId}/scene`, { layout: $("layout").value, marquee: { enabled: text.length > 0, text } }));
+  show("sceneOut", await api("PATCH", `/api/sessions/${sessionId}/scene`, { layout: $("layout").value, videoFit: $("fit").value, marquee: { enabled: text.length > 0, text } }));
 };
 $("marqOff").onclick = async () => {
   if (!need("sceneOut") || !sessionId) return;
