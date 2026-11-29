@@ -24,6 +24,7 @@
   }
 
   // ---------- step 1: invite + details ----------
+  if (!code) { $("invalidMsg").textContent = "This invite link is incomplete. Ask the host to send it again."; show("invalid"); return; }
   api("GET", "/api/join/" + code).then(function (d) {
     if (!d.valid) { $("invalidMsg").textContent = d.reason || d.error || "This invite is not valid."; show("invalid"); return; }
     info = d;
