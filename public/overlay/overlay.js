@@ -71,6 +71,8 @@
     el.innerHTML = '<video autoplay playsinline muted></video><div class="pfp"><img alt=""><div class="initials"></div></div><div class="name"></div>';
     stage.appendChild(el);
     tile = { el: el, video: el.querySelector("video"), pfp: el.querySelector(".pfp"), img: el.querySelector("img"), ini: el.querySelector(".initials"), nameEl: el.querySelector(".name"), track: null };
+    tile.video.addEventListener("loadedmetadata", requestRender);
+    tile.video.addEventListener("resize", requestRender);
     tiles[t.id] = tile;
     return tile;
   }
@@ -96,7 +98,14 @@
       var tile = ensureTile(t);
       var s = tile.el.style;
       s.left = r.x + "px"; s.top = r.y + "px"; s.width = r.w + "px"; s.height = r.h + "px"; s.zIndex = String(r.z || 1);
-      tile.el.classList.toggle("contain", r.fit === "contain");
+      var fit = r.fit;
+      if (t.kind === "camera") {
+        var mode = scene.videoFit || "auto";
+        if (mode === "fit") fit = "contain";
+        else if (mode === "fill") fit = "cover";
+        else fit = tile.video.videoWidth && tile.video.videoHeight && tile.video.videoWidth < tile.video.videoHeight ? "contain" : "cover"; // portrait feeds keep their whole picture
+      }
+      tile.el.classList.toggle("contain", fit === "contain");
       tile.el.classList.add("on");
       tile.nameEl.textContent = t.name;
       tile.nameEl.style.display = scene.showNameTags ? "block" : "none";
