@@ -15,6 +15,26 @@ import { createSession, deleteSession, getScene, getSession, listSessions, patch
 
 export { AdminHub, ChatHub };
 
+/**
+ * Serves public/guest.html at /join/CODE without changing the address bar.
+ * Cloudflare static assets redirect "/guest.html" to "/guest"; following that redirect here keeps the
+ * invite code in the URL, which the page needs.
+ */
+async function guestPage(env: Env, url: URL): Promise<Response> {
+  let path = "/guest.html";
+  for (let i = 0; i < 3; i++) {
+    const r = await env.ASSETS.fetch(new Request(new URL(path, url)));
+    if (r.status >= 300 && r.status < 400) {
+      const loc = r.headers.get("Location");
+      if (!loc) return r;
+      path = new URL(loc, url).pathname;
+      continue;
+    }
+    return r;
+  }
+  throw new ApiError(500, "Could not load the guest page");
+}
+
 const router = new Router()
   .add("GET", "/api/health", async ({ env }) => {
     const missing = missingConfig(env);
@@ -110,7 +130,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(req.url);
-      if (/^\/join\/[A-Za-z0-9]+\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL("/guest.html", url), req)); // guest join page
+      if (/^\/join\/[A-Za-z0-9]+\/?$/.test(url.pathname)) return guestPage(env, url); // guest join page
       if (!url.pathname.startsWith("/api/")) throw new ApiError(404, "Not found");
       const m = router.match(req.method, url.pathname);
       if (!m) throw new ApiError(404, "Not found");
