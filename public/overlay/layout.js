@@ -41,16 +41,16 @@
   function strip(items, x, y, w, H, z) {
     var out = {}, m = items.length;
     if (!m) return out;
-    var h = Math.min((w * 9) / 16, (H - GAP * (m - 1)) / m), total = m * h + (m - 1) * GAP, yy = y + (H - total) / 2;
-    items.forEach(function (t) { out[t.id] = { x: x, y: yy, w: w, h: h, fit: "cover", z: z }; yy += h + GAP; });
+    var h = Math.min((w * 9) / 16, tw = (h * 16) / 9, (H - GAP * (m - 1)) / m), total = m * h + (m - 1) * GAP, yy = y + (H - total) / 2;
+    items.forEach(function (t) { out[t.id] = { x: x + (w - tw) / 2, y: yy, w: tw, h: h, fit: "cover", z: z }; yy += h + GAP; });
     return out;
   }
 
   function mainWithStrip(main, others, W, H) {
     var out = {};
     var mainW = others.length ? W * 0.76 - GAP * 1.5 : W - GAP * 2;
-    out[main.id] = { x: GAP, y: GAP, w: mainW, h: H - GAP * 2, fit: main.kind === "screen" ? "contain" : "cover", z: 1 };
-    if (others.length) {
+    var mainH = (mainW * 9) / 16;
+    out[main.id] = { x: GAP, y: (H - mainH) / 2, w: mainW, h: mainH, fit: main.kind === "screen" ? "contain" : "cover", z: 1 };if (others.length) {
       var sx = W * 0.76 + GAP * 0.5;
       Object.assign(out, strip(others, sx, GAP, W - sx - GAP, H - GAP * 2, 1));
     }
