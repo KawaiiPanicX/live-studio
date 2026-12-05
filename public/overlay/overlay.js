@@ -117,6 +117,7 @@
       tile.nameEl.textContent = t.name;
       tile.nameEl.style.display = scene.showNameTags ? "block" : "none";
       if (t.camOn && t.pub && t.pub.track) {
+        if (preview && !tile.lowSet && t.pub.setVideoQuality) { t.pub.setVideoQuality(LK.VideoQuality.LOW); tile.lowSet = true; }
         if (tile.track !== t.pub.track) { detach(tile); t.pub.track.attach(tile.video); tile.track = t.pub.track; }
         tile.video.style.display = "block"; tile.pfp.style.display = "none";
       } else {
